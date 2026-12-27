@@ -40,6 +40,19 @@ and `states`). A state model is either a class lifecycle or a relationship assig
 or the `assigner_*` fields will be filled in, never both. You may find the header of the
 `state_model_visitor.py` file helpful in interpreting these results.
 
+#### Checking Scrall activities
+
+By default the parser keeps activity lines as text without checking their syntax.
+To check each nonempty activity as a single Scrall block, install the optional parser
+and enable the check for the model you want to validate.
+
+    % pip install 'xsm-parser[scrall]'
+    % xsm --check-scrall cabin.xsm
+
+In Python, use `StateModelParser.parse_file(file_input=path_to_file, check_scrall=True)`.
+A Scrall input error raises `ModelParseError` with the file and state name. On success,
+each state's `activity` still contains the original lines.
+
 #### From the command line
 
 The `xsm` command checks a model file, and can render it as a table for reading and review.

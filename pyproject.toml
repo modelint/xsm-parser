@@ -20,6 +20,7 @@ dependencies = ["Arpeggio"]
 requires-python = ">=3.11"
 
 [project.optional-dependencies]
+scrall = ["scrall>=0.16.0"]
 build = ["build", "twine"]
 dev = ["bump2version", "pytest"]
 

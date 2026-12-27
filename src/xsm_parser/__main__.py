@@ -44,6 +44,8 @@ def parse(cl_input):
     parser = argparse.ArgumentParser(prog='xsm', description=_progname)
     parser.add_argument('smfile', nargs='?', action='store',
                         help='State model file name with .xsm extension')
+    parser.add_argument('--check-scrall', action='store_true',
+                        help='Check state activities with the optional Scrall parser')
     parser.add_argument('-t', '--table', action='store_true',
                         help='Generate a markdown state transition table for the model')
     parser.add_argument('-o', '--output', action='store',
@@ -75,7 +77,7 @@ def main():
         sys.exit(0 if len(sys.argv) == 1 else 2)
 
     fpath = Path(args.smfile)
-    result = StateModelParser.parse_file(file_input=fpath, debug=args.debug)
+    result = StateModelParser.parse_file(file_input=fpath, debug=args.debug, check_scrall=args.check_scrall)
 
     if args.table:
         target = state_table.write(result, fpath, args.output)

@@ -2,6 +2,7 @@
 
 import pytest
 from pathlib import Path
+from xsm_parser.exceptions import ModelParseError
 from xsm_parser.state_model_parser import StateModelParser
 
 state_machines = [
@@ -19,6 +20,22 @@ def test_state_machines(sm):
     input_path = Path(__file__).parent / f"state_machines/{sm}.xsm"
     result = StateModelParser.parse_file(file_input=input_path, debug=False)
     assert result
+
+
+def test_scrall_check_preserves_activity_lines():
+    pytest.importorskip("scrall")
+    path = Path(__file__).parent / "state_machines/door.xsm"
+    assert StateModelParser.parse_file(path, check_scrall=True) == StateModelParser.parse_file(path)
+
+
+def test_scrall_check_is_opt_in(tmp_path):
+    pytest.importorskip("scrall")
+    source = Path(__file__).parent / "state_machines/door.xsm"
+    path = tmp_path / "invalid.xsm"
+    path.write_text(source.read_text().replace("activity\n", "activity\n    ???\n", 1))
+    assert StateModelParser.parse_file(path).states[0].activity == ["???\n"]
+    with pytest.raises(ModelParseError, match="OPENING"):
+        StateModelParser.parse_file(path, check_scrall=True)
 
 
 def parse(sm):
