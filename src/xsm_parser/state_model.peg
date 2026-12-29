@@ -43,9 +43,12 @@ state_header = "state" SP state_name signature? (SP DELETION)? EOL*
 //state_spec = state_name (SP DELETION)?
 signature = '()' / '(' SP? parameter_set SP? ')'
 parameter_set = parameter (',' SP parameter)*
-parameter = parameter_name SP? ':' SP? type_name
+parameter = parameter_name SP? ':' SP? type_name SINGLE?
 parameter_name = name
 type_name = name
+// Marks a parameter supplied with at most one instance, Driving Lane.1 for example.
+// Without it, a parameter typed by a class may be supplied with any number of instances.
+SINGLE = '.1'
 DELETION = r'!\*'
 activity = activity_header body_line* // A block of activity text (not parsed further)
 activity_header = "activity" EOL

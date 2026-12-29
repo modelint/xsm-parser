@@ -14,8 +14,10 @@ Response_a = namedtuple('Response_a', 'event tag explanation')
 
 The tag is present when the explanation is either defining a reusable reason or referring to one defined
 elsewhere in the file. A reference supplies a tag with no explanation text of its own."""
-Parameter_a = namedtuple('Parameter_a', 'name type')
-"""Parsed name and data type of a parameter in a state model event signature"""
+Parameter_a = namedtuple('Parameter_a', 'name type mult', defaults=(None,))
+"""Parsed name, data type and multiplicity of a parameter in a state model event signature
+
+The multiplicity is '1' when the type is marked as a single instance, Driving Lane.1 for example, otherwise None"""
 StateSpec_a = namedtuple('StateSpec_a', 'name deletion signature')
 """Parsed name of a real state, its type (deletion or non deletion) and state signature"""
 Transition_a = namedtuple('Transition_a', 'event to_state')
@@ -188,8 +190,14 @@ class StateModelVisitor(PTNodeVisitor):
 
     @classmethod
     def visit_parameter(cls, node, children):
-        """ parameter_name SP? ':' SP? type_name """
-        return Parameter_a(name=children[0], type=children[1])
+        """ parameter_name SP? ':' SP? type_name SINGLE? """
+        mult = children[2] if len(children) > 2 else None
+        return Parameter_a(name=children[0], type=children[1], mult=mult)
+
+    @classmethod
+    def visit_SINGLE(cls, node, children):
+        """ '.1' """
+        return '1'
 
     @classmethod
     def visit_parameter_name(cls, node, children):
