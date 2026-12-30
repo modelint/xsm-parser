@@ -47,11 +47,12 @@ class StateModelParser:
     pg_model_pdf = diagnostics_path / "peggrammar_parser_model.pdf"
 
     @classmethod
-    def parse_file(cls, file_input: Path, debug=False):
+    def parse_file(cls, file_input: Path, debug=False, *, check_scrall=False):
         """
 
         :param file_input:  class model file to read
         :param debug:  Run parser in debug mode
+        :param check_scrall: Validate state activities with Scrall, preserving the source lines.
         """
         cls.model_file = file_input
         cls.debug = debug
@@ -70,7 +71,28 @@ class StateModelParser:
         if not cls.model_text:
             raise ModelInputFileEmpty(file_input)
 
-        return cls.parse()
+        result = cls.parse()
+        if check_scrall:
+            cls._check_activities(result)
+        return result
+
+    @classmethod
+    def _check_activities(cls, model: StateModel_a):
+        try:
+            from scrall.exceptions import SPUserInputException
+            from scrall.parse.parser import ScrallParser
+        except ModuleNotFoundError as e:
+            if e.name != 'scrall':
+                raise
+            raise ModuleNotFoundError("Install 'xsm-parser[scrall]' to check state activities") from e
+
+        for block in model.states:
+            text = ''.join(block.activity)
+            if text.strip():
+                try:
+                    ScrallParser.parse_text(text)
+                except SPUserInputException as e:
+                    raise ModelParseError(cls.model_file.name, f"State {block.state.name}: {e}") from e
 
     @classmethod
     def parse(cls) -> StateModel_a:
